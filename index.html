@@ -1,461 +1,615 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>EcoWatch</title>
-  <link rel="stylesheet" href="ecowatch.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoWatch - Pollution Reporting App</title>
+  <link rel="stylesheet" href="ecowatch.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
   <div id="app">
-    <!-- Minimal app shell (expand this as needed) -->
-    <div id="sidebar" aria-hidden="true">
-      <div class="logo">EcoWatch <small>Community Reports</small></div>
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+      <div class="logo">
+        <i class="fas fa-leaf"></i>
+        <div>
+          <div>EcoWatch</div>
+          <small>Pollution Reporter</small>
+        </div>
+      </div>
+      
+      <div class="user-card">
+        <div class="s-avatar">👤</div>
+        <div>
+          <div class="s-name">Jake Montecillo</div>
+          <div class="s-loc">Caloocan City</div>
+        </div>
+      </div>
+      
+      <nav class="s-nav">
+        <button class="s-btn active" data-screen="home" onclick="goTo('home')">
+          <i class="fas fa-home"></i>
+          <span>Home</span>
+        </button>
+        <button class="s-btn" data-screen="reports" onclick="goTo('reports')">
+          <i class="fas fa-file-alt"></i>
+          <span>My Reports</span>
+        </button>
+        <button class="s-btn" data-screen="new" onclick="goTo('new')">
+          <i class="fas fa-plus-circle"></i>
+          <span>New Report</span>
+        </button>
+        <button class="s-btn" data-screen="notifs" onclick="goTo('notifs')">
+          <i class="fas fa-bell"></i>
+          <span>Notifications</span>
+        </button>
+        <button class="s-btn" data-screen="profile" onclick="goTo('profile')">
+          <i class="fas fa-user"></i>
+          <span>Profile</span>
+        </button>
+        <button class="s-btn" data-screen="settings" onclick="goTo('settings')">
+          <i class="fas fa-cog"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+      
+      <div class="s-foot">© 2026 EcoWatch. All rights reserved.</div>
     </div>
 
+    <!-- MAIN CONTENT -->
     <div id="main">
-      <header class="g-header">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div>
-            <div class="g-title">Good morning,</div>
-          </div>
-          <div class="g-icons" aria-hidden="true"></div>
-        </div>
-      </header>
-
-      <main class="s-body">
-        <!-- Basic controls referenced by the script -->
-        <div id="sc-home" class="screen active">
-          <div class="this-month">This month</div>
-          <div>
-            <label class="form-label" for="location-inp">Location</label>
-            <div class="search-wrap">
-              <i aria-hidden="true">📍</i>
-              <input id="location-inp" class="search-inp form-inp" placeholder="Enter location" />
+      <!-- HOME SCREEN -->
+      <div id="sc-home" class="screen active">
+        <div class="g-header">
+          <div class="g-header-row">
+            <div>Good morning,</div>
+            <div class="g-icons">
+              <i class="fas fa-bell" onclick="goTo('notifs')"></i>
+              <i class="fas fa-cog" onclick="goTo('settings')"></i>
             </div>
-            <button id="submit-btn" class="submit-btn">Submit Report</button>
           </div>
         </div>
-
-        <!-- Containers & placeholders used by script -->
-        <div id="reports-list" style="margin-top:18px;"></div>
-        <div id="notif-list"></div>
-
-        <!-- detail screen placeholders -->
-        <div id="sc-detail" class="screen" style="display:none;">
-          <div id="detail-title"></div>
+        
+        <div class="map-box" onclick="locateUser()">
+          <div class="map-grid"></div>
+          <div class="map-loc">
+            <i class="fas fa-map-marker-alt"></i>
+            Caloocan City
+          </div>
+          <div class="map-legend">
+            <span><span class="legend-dot" style="background:#e8f5e9;"></span> Safe</span>
+            <span><span class="legend-dot" style="background:#fff3cd;"></span> Caution</span>
+            <span><span class="legend-dot" style="background:#f8d7da;"></span> Alert</span>
+          </div>
+          <button class="map-locate" onclick="locateUser()">
+            <i class="fas fa-location-arrow"></i>
+          </button>
         </div>
-      </main>
+        
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-num amber" id="home-pending">5</div>
+            <div class="stat-lbl">Pending</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num blue">12</div>
+            <div class="stat-lbl">In Progress</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num green">48</div>
+            <div class="stat-lbl">Resolved</div>
+          </div>
+        </div>
+        
+        <div class="s-body">
+          <div class="sec-row">
+            <div class="sec-title">Recent Reports</div>
+            <button class="sec-link" onclick="goTo('reports')">View All →</button>
+          </div>
+          
+          <div id="reports-list">
+            <div class="r-card" data-status="pending" onclick="showReportDetail(0)">
+              <div class="r-icon" style="background:#e3f2fd;color:#2196f3;">💧</div>
+              <div style="flex:1;">
+                <div class="r-title">Water Pollution</div>
+                <div class="r-sub">Industrial waste discharge</div>
+                <div class="r-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+              </div>
+              <div class="r-meta">
+                <span class="badge b-pending">Pending</span>
+                <div class="r-time">6 hours ago</div>
+              </div>
+            </div>
+            
+            <div class="r-card" data-status="progress" onclick="showReportDetail(1)">
+              <div class="r-icon" style="background:#e8f5e9;color:#4caf50;">🌴</div>
+              <div style="flex:1;">
+                <div class="r-title">Land Pollution</div>
+                <div class="r-sub">Illegal dumping site</div>
+                <div class="r-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+              </div>
+              <div class="r-meta">
+                <span class="badge b-progress">In Progress</span>
+                <div class="r-time">2 hours ago</div>
+              </div>
+            </div>
+            
+            <div class="r-card" data-status="resolved" onclick="showReportDetail(2)">
+              <div class="r-icon" style="background:#e8f5e9;color:#4caf50;">🌴</div>
+              <div style="flex:1;">
+                <div class="r-title">Land Pollution</div>
+                <div class="r-sub">Drainage debris cleared</div>
+                <div class="r-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+              </div>
+              <div class="r-meta">
+                <span class="badge b-resolved">Resolved</span>
+                <div class="r-time">1 day ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY REPORTS SCREEN -->
+      <div id="sc-reports" class="screen">
+        <div class="search-bar">
+          <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" class="search-inp" placeholder="Search reports..." onkeyup="filterReports(this.value)">
+          </div>
+        </div>
+        
+        <div class="s-body">
+          <div class="this-month">This Month's Stats</div>
+          <div class="stats-4">
+            <div class="stat4">
+              <div class="stat4-num" id="stat-pending">7</div>
+              <div class="stat4-lbl">Pending</div>
+            </div>
+            <div class="stat4">
+              <div class="stat4-num">14</div>
+              <div class="stat4-lbl">In Progress</div>
+            </div>
+            <div class="stat4">
+              <div class="stat4-num" id="stat-total">48</div>
+              <div class="stat4-lbl">Total</div>
+            </div>
+            <div class="stat4">
+              <div class="stat4-num">3</div>
+              <div class="stat4-lbl">This Week</div>
+            </div>
+          </div>
+          
+          <div style="display:flex;gap:10px;margin-bottom:16px;">
+            <button class="f-btn active" onclick="filterReportsByStatus('all')">All</button>
+            <button class="f-btn" onclick="filterReportsByStatus('pending')">Pending</button>
+            <button class="f-btn" onclick="filterReportsByStatus('progress')">In Progress</button>
+            <button class="f-btn" onclick="filterReportsByStatus('resolved')">Resolved</button>
+          </div>
+          
+          <div id="reports-list">
+            <div class="r-card" data-status="pending" onclick="showReportDetail(0)">
+              <div class="r-icon" style="background:#e3f2fd;color:#2196f3;">💧</div>
+              <div style="flex:1;">
+                <div class="r-title">Water Pollution</div>
+                <div class="r-sub">Industrial waste</div>
+                <div class="r-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+              </div>
+              <div class="r-meta">
+                <span class="badge b-pending">Pending</span>
+                <div class="r-time">6 hours ago</div>
+              </div>
+            </div>
+            
+            <div class="r-card" data-status="progress" onclick="showReportDetail(1)">
+              <div class="r-icon" style="background:#e8f5e9;color:#4caf50;">🌴</div>
+              <div style="flex:1;">
+                <div class="r-title">Land Pollution</div>
+                <div class="r-sub">Illegal dumping site</div>
+                <div class="r-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+              </div>
+              <div class="r-meta">
+                <span class="badge b-progress">In Progress</span>
+                <div class="r-time">2 hours ago</div>
+              </div>
+            </div>
+            
+            <div class="r-card" data-status="resolved" onclick="showReportDetail(2)">
+              <div class="r-icon" style="background:#e8f5e9;color:#4caf50;">🌴</div>
+              <div style="flex:1;">
+                <div class="r-title">Land Pollution</div>
+                <div class="r-sub">Drainage cleared</div>
+                <div class="r-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+              </div>
+              <div class="r-meta">
+                <span class="badge b-resolved">Resolved</span>
+                <div class="r-time">1 day ago</div>
+              </div>
+            </div>
+            
+            <div class="r-card" data-status="pending" onclick="showReportDetail(3)">
+              <div class="r-icon" style="background:#fff8e1;color:#ff9800;">💨</div>
+              <div style="flex:1;">
+                <div class="r-title">Air Pollution</div>
+                <div class="r-sub">Factory emissions</div>
+                <div class="r-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+              </div>
+              <div class="r-meta">
+                <span class="badge b-pending">Pending</span>
+                <div class="r-time">1 day ago</div>
+              </div>
+            </div>
+            
+            <div class="r-card" data-status="resolved" onclick="showReportDetail(4)">
+              <div class="r-icon" style="background:#e3f2fd;color:#2196f3;">💧</div>
+              <div style="flex:1;">
+                <div class="r-title">Water Pollution</div>
+                <div class="r-sub">Oil spill cleanup</div>
+                <div class="r-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+              </div>
+              <div class="r-meta">
+                <span class="badge b-resolved">Resolved</span>
+                <div class="r-time">2 days ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW REPORT SCREEN -->
+      <div id="sc-new" class="screen">
+        <div class="nr-header">
+          <button class="nr-back" onclick="goBack()"><i class="fas fa-arrow-left"></i></button>
+          <div style="flex:1;text-align:center;">New Report</div>
+        </div>
+        
+        <div class="nr-body">
+          <div class="form-container">
+            <label class="form-label">What type of pollution?</label>
+            <div class="pill-group" id="pollution-types">
+              <button class="pill" data-value="water" onclick="togglePill(this)">🌊 Water</button>
+              <button class="pill" data-value="air" onclick="togglePill(this)">💨 Air</button>
+              <button class="pill" data-value="land" onclick="togglePill(this)">🌍 Land</button>
+              <button class="pill" data-value="noise" onclick="togglePill(this)">🔊 Noise</button>
+              <button class="pill" data-value="light" onclick="togglePill(this)">💡 Light</button>
+              <button class="pill" data-value="more" onclick="togglePill(this)">➕ More</button>
+            </div>
+            
+            <label class="form-label">Impact Level</label>
+            <div class="impact-group" id="impact-btns">
+              <button class="impact-btn" data-value="low" onclick="toggleImpact(this)">🟢 Low</button>
+              <button class="impact-btn" data-value="medium" onclick="toggleImpact(this)">🟡 Medium</button>
+              <button class="impact-btn" data-value="high" onclick="toggleImpact(this)">🔴 High</button>
+            </div>
+            
+            <label class="form-label">Location</label>
+            <div style="display:flex;gap:8px;margin-bottom:20px;">
+              <input type="text" id="location-inp" class="form-inp" style="margin-bottom:0;" placeholder="Enter location" onchange="validateForm()">
+              <button style="padding:12px 16px;border-radius:8px;background:#2e7d52;color:#fff;border:none;cursor:pointer;font-size:16px;" onclick="useCurrentLocation()">
+                <i class="fas fa-location-arrow"></i>
+              </button>
+            </div>
+            
+            <label class="form-label">Description</label>
+            <textarea class="form-inp" placeholder="Describe the pollution issue..."></textarea>
+            
+            <label class="form-label">Photo (Optional)</label>
+            <button style="width:100%;max-width:500px;padding:14px;border:2px dashed #ddd;border-radius:12px;background:#f9f9f9;cursor:pointer;margin-bottom:20px;" onclick="uploadPhoto()">
+              <i class="fas fa-camera"></i> Upload Photo
+            </button>
+            
+            <button class="submit-btn" id="submit-btn" onclick="submitReport()">Submit Report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS SCREEN -->
+      <div id="sc-notifs" class="screen">
+        <div class="g-header">
+          <div class="g-title">Notifications</div>
+        </div>
+        
+        <div class="filter-row">
+          <button class="f-btn active" onclick="filterNotif('all', this)">All</button>
+          <button class="f-btn" onclick="filterNotif('alert', this)">Alerts</button>
+          <button class="f-btn" onclick="filterNotif('update', this)">Updates</button>
+          <button class="f-btn" onclick="filterNotif('achievement', this)">Achievements</button>
+        </div>
+        
+        <div id="notif-list">
+          <div class="notif-item" data-status="alert">
+            <div class="n-avatar">⚠️</div>
+            <div style="flex:1;">
+              <div class="n-title">High Pollution Alert</div>
+              <div class="n-sub">Air quality is critical in your area</div>
+              <div class="n-time">5 minutes ago</div>
+            </div>
+            <div class="n-dots" onclick="showNotifOptions()">⋮</div>
+          </div>
+          
+          <div class="notif-item" data-status="update">
+            <div class="n-avatar">✓</div>
+            <div style="flex:1;">
+              <div class="n-title">Report Status Updated</div>
+              <div class="n-sub">Your water pollution report is now in progress</div>
+              <div class="n-time">1 hour ago</div>
+            </div>
+            <div class="n-dots" onclick="showNotifOptions()">⋮</div>
+          </div>
+          
+          <div class="notif-item" data-status="achievement">
+            <div class="n-avatar">🏆</div>
+            <div style="flex:1;">
+              <div class="n-title">Achievement Unlocked</div>
+              <div class="n-sub">You've reported 10 pollution incidents</div>
+              <div class="n-time">2 hours ago</div>
+            </div>
+            <div class="n-dots" onclick="showNotifOptions()">⋮</div>
+          </div>
+          
+          <div class="notif-item" data-status="update">
+            <div class="n-avatar">ℹ️</div>
+            <div style="flex:1;">
+              <div class="n-title">New Feature Available</div>
+              <div class="n-sub">Check out our new AI-powered pollution detection</div>
+              <div class="n-time">1 day ago</div>
+            </div>
+            <div class="n-dots" onclick="showNotifOptions()">⋮</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE SCREEN -->
+      <div id="sc-profile" class="screen">
+        <div class="prof-hero">
+          <div class="prof-avatar" onclick="editAvatar()">👤
+            <div class="prof-edit"><i class="fas fa-camera"></i></div>
+          </div>
+          <div class="prof-name">Jake Montecillo</div>
+          <div class="prof-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+          <div class="prof-bio">Environmental Advocate • Pollution Reporter</div>
+        </div>
+        
+        <div class="s-body">
+          <div style="text-align:center;margin-bottom:24px;">
+            <div style="font-size:24px;font-weight:600;color:#2e7d52;">48</div>
+            <div style="font-size:12px;color:#666;text-transform:uppercase;">Reports Submitted</div>
+          </div>
+          
+          <div class="sec-title" style="margin-bottom:16px;">Achievements</div>
+          <div class="ach-row">
+            <div class="ach-card" onclick="showAchievement('First Report', 'You submitted your first pollution report!')">
+              <div>🎯</div>
+              <div class="ach-lbl">First Report</div>
+            </div>
+            <div class="ach-card" onclick="showAchievement('Reporter', 'You submitted 10 reports!')">
+              <div>📝</div>
+              <div class="ach-lbl">Reporter</div>
+            </div>
+            <div class="ach-card" onclick="showAchievement('Guardian', 'You submitted 25 reports!')">
+              <div>🛡️</div>
+              <div class="ach-lbl">Guardian</div>
+            </div>
+            <div class="ach-card" onclick="showAchievement('Eco-Warrior', 'You submitted 50 reports!')">
+              <div>⚔️</div>
+              <div class="ach-lbl">Eco-Warrior</div>
+            </div>
+          </div>
+          
+          <div class="sec-title" style="margin-top:24px;margin-bottom:16px;">Recent Activity</div>
+          <div class="prof-report" onclick="showReportDetail(0)">
+            <div class="pr-title">Water Pollution Report</div>
+            <div class="pr-desc">Industrial waste discharge</div>
+            <div class="pr-row">
+              <div class="pr-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+              <div class="pr-time">6 hours ago</div>
+            </div>
+          </div>
+          
+          <div class="prof-report" onclick="showReportDetail(1)">
+            <div class="pr-title">Land Pollution Report</div>
+            <div class="pr-desc">Illegal dumping site</div>
+            <div class="pr-row">
+              <div class="pr-loc"><i class="fas fa-map-marker-alt"></i> Caloocan City</div>
+              <div class="pr-time">2 hours ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORT DETAIL SCREEN -->
+      <div id="sc-detail" class="screen">
+        <div class="detail-header">
+          <button class="nr-back" onclick="goBack()"><i class="fas fa-arrow-left"></i></button>
+          <div style="flex:1;text-align:center;">Report Details</div>
+          <i class="fas fa-ellipsis-v" style="cursor:pointer;" onclick="showReportOptions()"></i>
+        </div>
+        
+        <div class="detail-body">
+          <div class="detail-card">
+            <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:20px;">
+              <div id="detail-icon" style="font-size:48px;width:80px;height:80px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:#e3f2fd;"></div>
+              <div>
+                <div class="detail-title" id="detail-title">Water Pollution</div>
+                <span class="badge detail-badge b-pending" id="detail-badge">Pending</span>
+              </div>
+            </div>
+            
+            <div class="detail-row">
+              <i class="fas fa-map-marker-alt"></i>
+              <div>
+                <div class="detail-label">Location</div>
+                <div class="detail-value" id="detail-location">Caloocan City</div>
+              </div>
+            </div>
+            
+            <div class="detail-row">
+              <i class="fas fa-exclamation-triangle"></i>
+              <div>
+                <div class="detail-label">Impact Level</div>
+                <div class="detail-value" id="detail-impact">Medium</div>
+              </div>
+            </div>
+            
+            <div class="detail-row">
+              <i class="fas fa-clock"></i>
+              <div>
+                <div class="detail-label">Reported</div>
+                <div class="detail-value" id="detail-time">6 hours ago</div>
+              </div>
+            </div>
+            
+            <div style="margin-top:20px;padding-top:20px;border-top:.5px solid #ddd;">
+              <div class="detail-label">Description</div>
+              <div class="detail-value" id="detail-desc">Industrial waste discharge</div>
+            </div>
+            
+            <div class="timeline" id="detail-timeline"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUCCESS SCREEN -->
+      <div id="sc-success" class="screen">
+        <div class="g-header">
+          <div class="g-title">Report Submitted</div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;flex:1;">
+          <div style="text-align:center;">
+            <div style="font-size:80px;margin-bottom:20px;">✅</div>
+            <div style="font-size:24px;font-weight:700;margin-bottom:10px;color:#2e7d52;">Thank You!</div>
+            <div style="font-size:14px;color:#666;margin-bottom:30px;">Your pollution report has been submitted successfully. Our team will review it shortly.</div>
+            <button class="submit-btn" onclick="goTo('home')" style="max-width:100%;">Back to Home</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS SCREEN -->
+      <div id="sc-settings" class="screen">
+        <div class="g-header">
+          <div class="g-title">Settings</div>
+        </div>
+        
+        <div class="s-body">
+          <div class="sec-title" style="margin-bottom:16px;">Preferences</div>
+          
+          <div class="settings-item">
+            <div class="settings-left">
+              <div class="settings-icon"><i class="fas fa-bell"></i></div>
+              <div>
+                <div class="settings-title">Notifications</div>
+                <div class="settings-sub">Enable push notifications</div>
+              </div>
+            </div>
+            <div class="toggle active" id="toggle-notifications" onclick="toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="settings-item">
+            <div class="settings-left">
+              <div class="settings-icon"><i class="fas fa-location-arrow"></i></div>
+              <div>
+                <div class="settings-title">Location Services</div>
+                <div class="settings-sub">Allow location access</div>
+              </div>
+            </div>
+            <div class="toggle active" id="toggle-location" onclick="toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="settings-item">
+            <div class="settings-left">
+              <div class="settings-icon"><i class="fas fa-moon"></i></div>
+              <div>
+                <div class="settings-title">Dark Mode</div>
+                <div class="settings-sub">Coming soon</div>
+              </div>
+            </div>
+            <div class="toggle" id="toggle-darkmode" onclick="toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="sec-title" style="margin-top:24px;margin-bottom:16px;">Account</div>
+          
+          <div class="settings-item" onclick="showLanguageOptions()">
+            <div class="settings-left">
+              <div class="settings-icon"><i class="fas fa-globe"></i></div>
+              <div>
+                <div class="settings-title">Language</div>
+                <div class="settings-sub">English</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-right" style="color:#ccc;"></i>
+          </div>
+          
+          <div class="settings-item">
+            <div class="settings-left">
+              <div class="settings-icon"><i class="fas fa-lock"></i></div>
+              <div>
+                <div class="settings-title">Change Password</div>
+                <div class="settings-sub">Update your password</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-right" style="color:#ccc;"></i>
+          </div>
+          
+          <div class="settings-item" onclick="confirmLogout()" style="cursor:pointer;">
+            <div class="settings-left">
+              <div class="settings-icon"><i class="fas fa-sign-out-alt"></i></div>
+              <div>
+                <div class="settings-title">Logout</div>
+                <div class="settings-sub">Sign out from your account</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-right" style="color:#ccc;"></i>
+          </div>
+          
+          <div class="settings-item" onclick="confirmDeleteAccount()" style="cursor:pointer;">
+            <div class="settings-left">
+              <div class="settings-icon" style="background:#f8d7da;color:#dc3545;"><i class="fas fa-trash"></i></div>
+              <div>
+                <div class="settings-title" style="color:#dc3545;">Delete Account</div>
+                <div class="settings-sub">Permanently delete your account</div>
+              </div>
+            </div>
+            <i class="fas fa-chevron-right" style="color:#ccc;"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION (Mobile) -->
+    <div class="bot-nav">
+      <button class="b-btn active" data-screen="home" onclick="goTo('home')">
+        <i class="fas fa-home"></i>
+        <span>Home</span>
+      </button>
+      <button class="b-btn" data-screen="reports" onclick="goTo('reports')">
+        <i class="fas fa-file-alt"></i>
+        <span>Reports</span>
+      </button>
+      <button class="b-btn" data-screen="notifs" onclick="goTo('notifs')">
+        <i class="fas fa-bell"></i>
+        <span>Alerts</span>
+      </button>
+      <button class="b-btn" data-screen="profile" onclick="goTo('profile')">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+      </button>
     </div>
   </div>
 
-  <!-- Modal -->
-  <div id="modal-overlay" class="modal-overlay" role="dialog" aria-hidden="true">
-    <div class="modal" role="document">
-      <div id="modal-icon" class="modal-icon">ℹ️</div>
-      <div id="modal-title" class="modal-title">Title</div>
-      <div id="modal-text" class="modal-text">Text</div>
+  <!-- MODAL -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-icon" id="modal-icon">ℹ️</div>
+      <div class="modal-title" id="modal-title">Title</div>
+      <div class="modal-text" id="modal-text">Modal content</div>
       <button class="modal-btn" onclick="closeModal()">Close</button>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
 
-  <script>
-  // ══════════════════════════════
-  // NAVIGATION
-  // ══════════════════════════════
-  const screens = ['home','reports','new','notifs','profile','success','detail','settings'];
-  let navigationHistory = ['home'];
-
-  function goTo(id, sideBtn) {
-    if (navigationHistory[navigationHistory.length - 1] !== id) {
-      navigationHistory.push(id);
-    }
-
-    screens.forEach(s => {
-      const el = document.getElementById('sc-' + s);
-      if (el) el.classList.remove('active');
-    });
-
-    const target = document.getElementById('sc-' + id) || document.getElementById('sc-' + id);
-    if (target) {
-      // show the screen (some screens may not be present yet)
-      target.classList.add('active');
-      target.style.display = 'flex';
-    }
-
-    document.querySelectorAll('.s-btn').forEach(b => {
-      b.classList.remove('active');
-      if (b.dataset && b.dataset.screen === id) b.classList.add('active');
-    });
-
-    document.querySelectorAll('.bot-nav .b-btn').forEach(b => {
-      b.classList.remove('active');
-      if (b.dataset && b.dataset.screen === id) b.classList.add('active');
-    });
-  }
-
-  function goBack() {
-    // remove current
-    navigationHistory.pop();
-    const previousScreen = navigationHistory[navigationHistory.length - 1] || 'home';
-    goTo(previousScreen);
-  }
-
-  // ══════════════════════════════
-  // REPORT FORM
-  // ══════════════════════════════
-  let selectedPollutionType = null;
-  let selectedImpact = null;
-
-  function togglePill(btn) {
-    if (!btn) return;
-    if (btn.dataset.value === 'more') {
-      showMoreTypes();
-      return;
-    }
-    document.querySelectorAll('#pollution-types .pill').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    selectedPollutionType = btn.dataset.value;
-    validateForm();
-  }
-
-  function toggleImpact(btn) {
-    if (!btn) return;
-    document.querySelectorAll('#impact-btns .impact-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    selectedImpact = btn.dataset.value;
-    validateForm();
-  }
-
-  function validateForm() {
-    const locationEl = document.getElementById('location-inp');
-    const location = locationEl ? locationEl.value.trim() : '';
-    const submitBtn = document.getElementById('submit-btn');
-
-    if (submitBtn) {
-      if (selectedPollutionType && selectedImpact && location) {
-        submitBtn.disabled = false;
-      } else {
-        submitBtn.disabled = true;
-      }
-    }
-  }
-
-  function showMoreTypes() {
-    showModal('types', 'More Pollution Types', 'Additional types:\n\n• Thermal Pollution\n• Radioactive Pollution\n• Plastic Pollution\n• Agricultural Pollution\n• Visual Pollution');
-  }
-
-  function useCurrentLocation() {
-    showToast('📍 Getting your location...');
-    setTimeout(() => {
-      const loc = document.getElementById('location-inp');
-      if (loc) loc.value = 'Bgry. Sagong Siang, Caloocan';
-      showToast('✓ Location set');
-      validateForm();
-    }, 1000);
-  }
-
-  function uploadPhoto() {
-    showToast('📷 Photo upload coming soon!');
-  }
-
-  function submitReport() {
-    if (!selectedPollutionType || !selectedImpact) {
-      showToast('⚠️ Please fill all required fields');
-      return;
-    }
-
-    const location = (document.getElementById('location-inp') || {}).value || '';
-    if (!location.trim()) {
-      showToast('⚠️ Please enter a location');
-      return;
-    }
-
-    goTo('success');
-
-    selectedPollutionType = null;
-    selectedImpact = null;
-    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.impact-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.form-inp').forEach(i => i.value = '');
-
-    updateStats();
-  }
-
-  function updateStats() {
-    const homePendingEl = document.getElementById('home-pending');
-    const statPendingEl = document.getElementById('stat-pending');
-    const statTotalEl = document.getElementById('stat-total');
-
-    // Guard against missing elements
-    if (homePendingEl && !isNaN(parseInt(homePendingEl.textContent))) {
-      const pending = parseInt(homePendingEl.textContent) + 1;
-      homePendingEl.textContent = pending;
-      if (statPendingEl && !isNaN(parseInt(statPendingEl.textContent))) {
-        statPendingEl.textContent = pending + 2;
-      }
-      if (statTotalEl && !isNaN(parseInt(statTotalEl.textContent))) {
-        statTotalEl.textContent = parseInt(statTotalEl.textContent) + 1;
-      }
-    } else if (statTotalEl && !isNaN(parseInt(statTotalEl.textContent))) {
-      // at least update total if possible
-      statTotalEl.textContent = parseInt(statTotalEl.textContent) + 1;
-    }
-  }
-
-  // ══════════════════════════════
-  // REPORTS FILTERING & SORTING
-  // ══════════════════════════════
-  function filterReports(q) {
-    const cards = document.querySelectorAll('#reports-list .r-card');
-    cards.forEach(c => {
-      const text = c.innerText.toLowerCase();
-      c.style.display = text.includes((q || '').toLowerCase()) ? 'flex' : 'none';
-    });
-  }
-
-  function filterReportsByStatus(status) {
-    const cards = document.querySelectorAll('#reports-list .r-card');
-    cards.forEach(c => {
-      if (status === 'all' || c.dataset.status === status) {
-        c.style.display = 'flex';
-      } else {
-        c.style.display = 'none';
-      }
-    });
-    showToast(`Showing ${status === 'all' ? 'all' : status} reports`);
-  }
-
-  function filterByStatus(status) {
-    goTo('reports');
-    setTimeout(() => filterReportsByStatus(status), 100);
-  }
-
-  function toggleSortMenu() {
-    showToast('Sort options: Newest, Oldest, Status');
-  }
-
-  // ══════════════════════════════
-  // NOTIFICATIONS
-  // ══════════════════════════════
-  function filterNotif(status, btn) {
-    document.querySelectorAll('.filter-row .f-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    document.querySelectorAll('#notif-list .notif-item').forEach(item => {
-      if (status === 'all' || item.dataset.status === status) {
-        item.style.display = 'flex';
-      } else {
-        item.style.display = 'none';
-      }
-    });
-  }
-
-  function showNotifOptions() {
-    showModal('notif', 'Options', 'Mark as read\nDelete notification\nTurn off notifications for this type');
-  }
-
-  // ══════════════════════════════
-  // REPORT DETAIL
-  // ══════════════════════════════
-  const reportData = [
-    {
-      type: 'Water Pollution',
-      icon: '💧',
-      iconBg: '#e3f2fd',
-      status: 'pending',
-      badge: 'Pending',
-      badgeClass: 'b-pending',
-      location: 'Blk 2, Bgry. Sagong Siang, Caloocan',
-      impact: 'Medium',
-      time: '6 hours ago',
-      desc: 'Industrial waste discharge observed in the river. The water has turned murky with visible oil slicks on the surface.',
-      timeline: [
-        { icon: '📝', text: 'Report submitted', time: 'June 16, 2026 · 4:30 AM' }
-      ]
-    },
-    // ... other objects omitted here for brevity (keep original data as needed)
-  ];
-
-  function showReportDetail(index) {
-    const report = reportData[index] || reportData[0];
-
-    const el = id => document.getElementById(id);
-    if (el('detail-title')) el('detail-title').textContent = report.type;
-    if (el('detail-icon')) {
-      el('detail-icon').textContent = report.icon;
-      el('detail-icon').style.background = report.iconBg;
-    }
-    if (el('detail-badge')) {
-      el('detail-badge').textContent = report.badge;
-      el('detail-badge').className = 'badge detail-badge ' + report.badgeClass;
-    }
-    if (el('detail-location')) el('detail-location').textContent = report.location;
-    if (el('detail-impact')) el('detail-impact').textContent = report.impact;
-    if (el('detail-time')) el('detail-time').textContent = report.time;
-    if (el('detail-desc')) el('detail-desc').textContent = report.desc;
-
-    let timelineHTML = '';
-    (report.timeline || []).forEach((item) => {
-      timelineHTML += `
-        <div class="timeline-item">
-          <div class="timeline-dot" ${item.active ? 'style="border-color:#2563eb;"' : ''}>${item.icon}</div>
-          <div>
-            <div class="timeline-text" ${item.active ? 'style="font-weight:600;color:#2563eb;"' : ''}>${item.text}</div>
-            <div class="timeline-time">${item.time}</div>
-          </div>
-        </div>
-      `;
-    });
-    if (el('detail-timeline')) el('detail-timeline').innerHTML = timelineHTML;
-
-    goTo('detail');
-  }
-
-  function showReportOptions() {
-    showModal('options', 'Report Options', 'Edit Report\nDelete Report\nShare Report\nDownload PDF');
-  }
-
-  function shareReport() {
-    if (navigator.share) {
-      navigator.share({
-        title: 'EcoWatch Report',
-        text: 'Check out this pollution report on EcoWatch',
-        url: window.location.href
-      });
-    } else {
-      showToast('📋 Report link copied to clipboard!');
-    }
-  }
-
-  // ══════════════════════════════
-  // MAP FUNCTIONS
-  // ══════════════════════════════
-  function locateUser() {
-    showToast('📍 Finding your location...');
-    setTimeout(() => {
-      showToast('✓ Location found: Cogon, Bogo City');
-    }, 1500);
-  }
-
-  // ══════════════════════════════
-  // PROFILE FUNCTIONS
-  // ══════════════════════════════
-  function editAvatar() {
-    showToast('📷 Avatar editing coming soon!');
-  }
-
-  function showAchievement(title, desc) {
-    showModal('achievement', title, desc);
-  }
-
-  function confirmLogout() {
-    if (confirm('Are you sure you want to log out?')) {
-      showToast('👋 Logged out successfully');
-      setTimeout(() => goTo('home'), 1000);
-    }
-  }
-
-  function confirmDeleteAccount() {
-    if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
-      showToast('Account deletion requested');
-    }
-  }
-
-  // ══════════════════════════════
-  // SETTINGS FUNCTIONS
-  // ══════════════════════════════
-  function toggleSwitch(el) {
-    if (!el) return;
-    el.classList.toggle('active');
-    const setting = el.id.replace('toggle-', '');
-    const state = el.classList.contains('active') ? 'enabled' : 'disabled';
-    showToast(`${setting.charAt(0).toUpperCase() + setting.slice(1)} ${state}`);
-  }
-
-  function showLanguageOptions() {
-    showModal('language', 'Select Language', 'English (Current)\nFilipino\nCebuano\nTagalog');
-  }
-
-  // ══════════════════════════════
-  // MODAL & TOAST
-  // ══════════════════════════════
-  function showModal(type, title, text) {
-    const icons = {
-      success: '✅',
-      error: '❌',
-      warning: '⚠️',
-      info: 'ℹ️',
-      achievement: '🏆',
-      help: '❓',
-      about: '📱',
-      types: '📋',
-      notif: '⚙️',
-      options: '⚙️',
-      language: '🌐',
-      edit: '✏️',
-      password: '🔐'
-    };
-
-    const iconEl = document.getElementById('modal-icon');
-    const titleEl = document.getElementById('modal-title');
-    const textEl = document.getElementById('modal-text');
-    const overlay = document.getElementById('modal-overlay');
-
-    if (iconEl) iconEl.textContent = icons[type] || 'ℹ️';
-    if (titleEl) titleEl.textContent = title;
-    if (textEl) textEl.textContent = text;
-    if (overlay) overlay.classList.add('active');
-  }
-
-  function closeModal() {
-    const overlay = document.getElementById('modal-overlay');
-    if (overlay) overlay.classList.remove('active');
-  }
-
-  function showToast(message) {
-    const toast = document.getElementById('toast');
-    if (!toast) return;
-    toast.textContent = message;
-    toast.classList.add('show');
-    clearTimeout(toast._timeout);
-    toast._timeout = setTimeout(() => toast.classList.remove('show'), 2500);
-  }
-
-  // Close modal on ESC
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeModal();
-    }
-  });
-
-  // Close modal when clicking the overlay (but not when clicking inside the modal)
-  document.getElementById('modal-overlay')?.addEventListener('click', (ev) => {
-    if (ev.target && ev.target.id === 'modal-overlay') closeModal();
-  });
-
-  // ══════════════════════════════
-  // INITIALIZATION
-  // ══════════════════════════════
-  document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('location-inp')?.addEventListener('input', validateForm);
-
-    const submitBtn = document.getElementById('submit-btn');
-    if (submitBtn) submitBtn.disabled = true;
-
-    const hour = new Date().getHours();
-    let greeting = 'Good morning';
-    if (hour >= 12 && hour < 17) greeting = 'Good afternoon';
-    else if (hour >= 17) greeting = 'Good evening';
-
-    // Always update the header greeting element if present
-    const greetingEl = document.querySelector('.g-header .g-title') || document.querySelector('.g-header div div:first-child');
-    if (greetingEl) {
-      greetingEl.textContent = greeting + ',';
-    }
-  });
-  </script>
+  <script src="ecowatch.js"></script>
 </body>
 </html>
